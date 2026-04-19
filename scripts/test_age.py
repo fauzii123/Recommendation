@@ -1,7 +1,9 @@
 import sys
 import os
 
-sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+# supaya bisa import dari app/
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.append(BASE_DIR)
 
 from app.core.age.predictor import predict_age
 
@@ -9,24 +11,22 @@ print("=== TEST AGE PREDICTION ===")
 print("Ketik 'exit' untuk keluar\n")
 
 while True:
-    name = input("Masukkan nama: ")
+    comment = input("Masukkan comment: ")
 
-    if name.lower() == "exit":
+    if comment.lower() == "exit":
         print("Program selesai.")
         break
 
-    comment = input("Masukkan comment: ")
-
-    result = predict_age(name, comment)
+    result = predict_age(comment)
 
     print("\n===== HASIL =====")
 
     if "error" in result:
-        print(result["error"])
+        print("Error:", result["error"])
     else:
-        print("Nama       :", result["name"])
-        print("Comment    :", result["comment"])
-        print("Age        :", result["age_prediction"])
-        print("Confidence :", result["confidence"])
+        print("Comment        :", result.get("comment"))
+        print("Label Umur     :", result.get("age_label"))        # 🔥 baru
+        print("Estimasi Umur  :", result.get("age_estimation"))   # 🔥 baru
+        print("Confidence     :", result.get("confidence"))
 
-    print("=" * 40 + "\n")
+    print("=" * 50 + "\n")

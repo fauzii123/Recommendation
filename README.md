@@ -13,6 +13,7 @@ pip install dotenv
 pip install psycopg2
 pip install tiktokapi
 pip install transformers torch
+pip install schedule
 
 # SCRAPING IG
 # Ambil data
@@ -30,19 +31,18 @@ python app/jobs/tiktok/ingest.py
 # Data clean masuk server/postgres
 python app/jobs/tiktok/process.py
 
-#  TEST SENTIMENT
-python scripts/test_sentiment.py
+# NOTED: Pipeline schedule per 7 hari untuk tiktok dan instagram
+python app/jobs/scheduler.py 
 
+
+# TEST SENTIMENT & REGION
+python scripts/test_sentiment_region.py
 # TEST GENDER
 python -m scripts.test_gender
-
 # TEST AGE
 python -m scripts.test_age
 
-# TEST REGION
-python scripts/test_region.py
-
-# LABEL REGION
-python scripts/label_region.py
+# LABELING ALL (sentiment, region, age, dan gender)
+python app/jobs/labeling/label_all.py
 
 # NOTE: Ada penambahakan field pada tiktok_comments dan instagram_comments dengan nama field (language_code dan language)

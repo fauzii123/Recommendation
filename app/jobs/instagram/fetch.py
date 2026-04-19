@@ -13,7 +13,7 @@ def run():
         print("❌ Gagal menjalankan Python")
         return
 
-    print("✅ Python berhasil dijalankan & CSV dibuat")
+    print("✅ Instagram CSV berhasil dibuat")
 
 if __name__ == "__main__":
     run()

@@ -77,10 +77,10 @@ def run():
             if r.get("comment"):
                 conn.execute(text("""
                     INSERT INTO app.tiktok_comments
-                    (post_id, name, comment, likes, reply, sentiment_result,
+                    (post_id, name, comment, likes, reply,
                      comment_created_at, created_at, updated_at)
                     VALUES
-                    (:post_id, :name, :comment, :likes, :reply, NULL,
+                    (:post_id, :name, :comment, :likes, :reply,
                      :comment_created_at, :now, :now)
                 """), {
                     "post_id": post_id,

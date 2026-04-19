@@ -11,93 +11,93 @@ from sklearn.metrics import classification_report, accuracy_score
 
 from imblearn.over_sampling import RandomOverSampler
 
-from ...database import get_engine
-from ...preprocessing import clean_text
+# ========================
+# LOAD DATA
+# ========================
+BASE_DIR = Path(__file__).resolve().parents[3]
+DATA_PATH = BASE_DIR / "storage/age/age_dataset.csv"
+MODEL_DIR = BASE_DIR / "saved_models"
 
-def load_data_from_db():
-    engine = get_engine()
+os.makedirs(MODEL_DIR, exist_ok=True)
 
-    query = """
-        SELECT name, comment, age_estimation
-        FROM tiktok_comments
-        WHERE age_estimation IS NOT NULL
+print("Loading dataset...")
+df = pd.read_csv(DATA_PATH)
 
-        UNION ALL
+if df.empty:
+    print("Dataset kosong!")
+    exit()
 
-        SELECT name, comment, age_estimation
-        FROM instagram_comments
-        WHERE age_estimation IS NOT NULL
-    """
+# ========================
+# CLEANING
+# ========================
+df = df.dropna()
+df = df.drop_duplicates(subset=["comment"])
 
-    df = pd.read_sql(query, engine)
-    return df
+def clean_text(text):
+    return str(text).lower().strip()
 
+df["comment"] = df["comment"].apply(clean_text)
 
-if __name__ == "__main__":
+X = df["comment"]
+y = df["age_estimation"]
 
-    print("Loading age training data...")
-    df = load_data_from_db()
+print("\nDistribusi sebelum balancing:")
+print(Counter(y))
 
-    if df.empty:
-        print("Tidak ada data age_estimation untuk training.")
-        exit()
+# ========================
+# TF-IDF
+# ========================
+tfidf = TfidfVectorizer(
+    max_features=5000,
+    ngram_range=(1,2),
+    min_df=2
+)
 
-    df = df.dropna()
-    df = df.drop_duplicates(subset=["comment"])
+X_vec = tfidf.fit_transform(X)
 
-    df["combined"] = df.apply(
-        lambda row: clean_text(str(row["name"])) + " " + clean_text(str(row["comment"])),
-        axis=1
-    )
+# ========================
+# SPLIT
+# ========================
+X_train, X_test, y_train, y_test = train_test_split(
+    X_vec,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
 
-    X = df["combined"]
-    y = df["age_estimation"]
+# ========================
+# BALANCING
+# ========================
+ros = RandomOverSampler(random_state=42)
+X_train, y_train = ros.fit_resample(X_train, y_train)
 
-    print("\nDistribusi sebelum balancing:")
-    print(Counter(y))
+print("\nDistribusi setelah balancing:")
+print(Counter(y_train))
 
-    tfidf = TfidfVectorizer(
-        max_features=6000,
-        ngram_range=(1,2),
-        min_df=2
-    )
+# ========================
+# MODEL
+# ========================
+model = LogisticRegression(
+    max_iter=2000,
+    multi_class="multinomial"
+)
 
-    X_vec = tfidf.fit_transform(X)
+model.fit(X_train, y_train)
 
-    # 🔥 Split dulu sebelum oversampling (benar secara ML)
-    X_train, X_test, y_train, y_test = train_test_split(
-        X_vec,
-        y,
-        test_size=0.2,
-        random_state=42,
-        stratify=y
-    )
+# ========================
+# EVALUATION
+# ========================
+y_pred = model.predict(X_test)
 
-    ros = RandomOverSampler(random_state=42)
-    X_train, y_train = ros.fit_resample(X_train, y_train)
+print("\n===== AGE MODEL EVALUATION =====")
+print("Accuracy:", round(accuracy_score(y_test, y_pred), 4))
+print(classification_report(y_test, y_pred))
 
-    print("\nDistribusi setelah balancing:")
-    print(Counter(y_train))
+# ========================
+# SAVE
+# ========================
+joblib.dump(model, MODEL_DIR / "age_lr_model.pkl")
+joblib.dump(tfidf, MODEL_DIR / "age_tfidf.pkl")
 
-    model = LogisticRegression(
-        max_iter=2000,
-        multi_class="multinomial"
-    )
-
-    model.fit(X_train, y_train)
-
-    y_pred = model.predict(X_test)
-
-    print("\n===== AGE MODEL EVALUATION =====")
-    print("Accuracy:", round(accuracy_score(y_test, y_pred), 4))
-    print(classification_report(y_test, y_pred))
-
-    BASE_DIR = Path(__file__).resolve().parents[3]
-    MODEL_DIR = BASE_DIR / "saved_models"
-
-    os.makedirs(MODEL_DIR, exist_ok=True)
-
-    joblib.dump(model, MODEL_DIR / "age_lr_model.pkl")
-    joblib.dump(tfidf, MODEL_DIR / "age_tfidf.pkl")
-
-    print("\nAge model berhasil disimpan!")
+print("\nModel age berhasil disimpan!")

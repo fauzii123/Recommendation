@@ -8,6 +8,12 @@ from app.services.config import get_database_url
 engine = create_engine(get_database_url(), pool_pre_ping=True)
 
 # ========================
+# GET ENGINE
+# ========================
+def get_engine():
+    return engine
+
+# ========================
 # GENERIC UPDATE
 # ========================
 def update_column(table, column, value, row_id):

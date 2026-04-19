@@ -9,9 +9,6 @@ classifier = pipeline(
     model="papluca/xlm-roberta-base-language-detection"
 )
 
-# ========================
-# MAPPING
-# ========================
 LANG_MAP = {
     "en": "United States",
     "id": "Indonesia",
@@ -29,9 +26,6 @@ LANG_MAP = {
     "pl": "Poland",
 }
 
-# ========================
-# HINT INDONESIA (DIPERLUAS)
-# ========================
 INDO_HINT = [
     "yang","dan","itu","di","ke","dari",
     "aku","kamu","gua","gue","loe","lu",
@@ -42,9 +36,6 @@ INDO_HINT = [
     "kenapa","gimana","gmn","udah","udh"
 ]
 
-# ========================
-# NORMALISASI SLANG
-# ========================
 SLANG_MAP = {
     "gmn": "gimana",
     "udh": "udah",
@@ -60,9 +51,6 @@ def normalize_text(text: str):
         text = re.sub(rf'\b{k}\b', v, text)
     return text
 
-# ========================
-# CLEAN TEXT
-# ========================
 def clean_text(text: str):
     text = text.strip()
     text = re.sub(r"http\S+|www\S+", "", text)
@@ -72,7 +60,7 @@ def clean_text(text: str):
 # DETEKSI SCRIPT
 # ========================
 def detect_by_script(text):
-    # Jepang: Hiragana/Katakana (lebih spesifik dulu)
+    # Jepang: Hiragana/Katakana
     if re.search(r'[\u3040-\u30ff]', text):
         return "ja"
 
@@ -98,22 +86,13 @@ def detect_by_script(text):
 
     return None
 
-# ========================
-# DETEKSI INDONESIA
-# ========================
 def is_indonesian(text: str):
     return any(word in text for word in INDO_HINT)
 
-# ========================
-# DETEKSI ENGLISH SIMPLE
-# ========================
 def is_english(text: str):
     english_words = ["the", "is", "are", "do", "does", "why", "what", "how", "this", "that", "i", "you"]
     return any(word in text.split() for word in english_words)
 
-# ========================
-# MAIN FUNCTION
-# ========================
 def predict_region(text: str):
     if not text or not text.strip():
         return {"error": "Text kosong"}

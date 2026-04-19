@@ -1,19 +1,33 @@
-from app.models.sentiment.indobert import IndoBERTModel
+import re
+from transformers import pipeline
 
-model = IndoBERTModel()
+# ========================
+# LOAD MODEL
+# ========================
+classifier = pipeline(
+    "sentiment-analysis",
+    model="w11wo/indonesian-roberta-base-sentiment-classifier"
+)
 
 def preprocess(text: str) -> str:
     return text.strip()
 
 def predict_sentiment(text: str):
     if not text or not text.strip():
-        return {
-            "error": "Text kosong"
-        }
+        return {"error": "Text kosong"}
 
     clean_text = preprocess(text)
 
-    label, confidence = model.predict(clean_text)
+    try:
+        result = classifier(clean_text[:512])[0]
+
+        label = result["label"]
+        confidence = round(result["score"], 3)
+
+    except Exception as e:
+        return {
+            "error": f"Gagal prediksi: {str(e)}"
+        }
 
     return {
         "text": text,
