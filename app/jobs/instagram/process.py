@@ -9,9 +9,6 @@ from app.services.mongodb import get_database
 from app.services.database import engine
 from sqlalchemy import text
 
-# ========================
-# CLEAN TEXT
-# ========================
 def clean_text(text):
     if not text:
         return ""
@@ -22,7 +19,6 @@ def clean_text(text):
 
     return text.strip()
 
-
 def split_caption_hashtag(caption, hashtag=""):
     if not hashtag:
         hashtags = re.findall(r"#\w+", caption)
@@ -31,7 +27,6 @@ def split_caption_hashtag(caption, hashtag=""):
     caption = re.sub(r"#\w+", "", caption)
 
     return clean_text(caption), clean_text(hashtag)
-
 
 def run():
     db = get_database()
@@ -109,7 +104,7 @@ def run():
                 }
             )
 
-    print("✅ Instagram data berhasil diproses")
+    print("✅ Instagram RAW data berhasil diproses")
 
 if __name__ == "__main__":
     run()

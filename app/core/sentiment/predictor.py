@@ -1,26 +1,34 @@
 import re
-from transformers import pipeline
+from transformers import pipeline, AutoTokenizer
 
-# ========================
-# LOAD MODEL
-# ========================
+MODEL_NAME = "w11wo/indonesian-roberta-base-sentiment-classifier"
+
 classifier = pipeline(
     "sentiment-analysis",
-    model="w11wo/indonesian-roberta-base-sentiment-classifier"
+    model=MODEL_NAME
 )
+
+tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
 
 def preprocess(text: str) -> str:
     return text.strip()
+
+def truncate_text(text: str, max_tokens=512):
+    tokens = tokenizer.encode(
+        text,
+        truncation=True,
+        max_length=max_tokens
+    )
+    return tokenizer.decode(tokens, skip_special_tokens=True)
 
 def predict_sentiment(text: str):
     if not text or not text.strip():
         return {"error": "Text kosong"}
 
-    clean_text = preprocess(text)
-
     try:
-        result = classifier(clean_text[:512])[0]
-
+        clean_text = preprocess(text)
+        clean_text = truncate_text(clean_text)
+        result = classifier(clean_text)[0]
         label = result["label"]
         confidence = round(result["score"], 3)
 

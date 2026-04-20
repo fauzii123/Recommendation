@@ -9,9 +9,6 @@ from sqlalchemy import text
 from app.services.mongodb import get_database
 from app.services.database import engine
 
-# ========================
-# CLEAN TEXT (SAMA Laravel)
-# ========================
 def clean_text(text):
     if not text:
         return ""
@@ -32,7 +29,6 @@ def clean_text(text):
     text = re.sub(r"\s+", " ", text)
 
     return text.strip()
-
 
 def run():
     db = get_database()

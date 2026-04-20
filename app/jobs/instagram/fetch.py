@@ -7,13 +7,15 @@ def run():
         print("❌ Python script tidak ditemukan")
         return
 
+    print("🚀 Menjalankan Instagram...")
+
     status = os.system(f"python {script_path}")
 
     if status != 0:
         print("❌ Gagal menjalankan Python")
         return
 
-    print("✅ Instagram CSV berhasil dibuat")
+    print("✅ Instagram selesai (MongoDB + CSV)")
 
 if __name__ == "__main__":
     run()

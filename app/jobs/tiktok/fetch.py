@@ -1,4 +1,5 @@
 import os
+import sys
 
 def run():
     script_path = "app/scraping/tiktok_scraper.py"
@@ -7,13 +8,15 @@ def run():
         print("❌ Python script tidak ditemukan")
         return
 
-    status = os.system(f"python {script_path}")
+    print("🚀 Menjalankan TikTok...")
+
+    status = os.system(f"{sys.executable} {script_path}")
 
     if status != 0:
         print("❌ Gagal menjalankan Python")
         return
 
-    print("✅ TikTok CSV berhasil dibuat")
+    print("✅ Tiktok selesai (MongoDB + CSV)")
 
 if __name__ == "__main__":
     run()

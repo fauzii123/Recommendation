@@ -16,18 +16,14 @@ pip install transformers torch
 pip install schedule
 
 # SCRAPING IG
-# Ambil data
+# Ambil data + Masuk MongoDB
 python app/jobs/instagram/fetch.py
-# Masuk MongoDB
-python app/jobs/instagram/ingest.py
 # Data clean masuk server/postgres
 python app/jobs/instagram/process.py
 
 # SCRAPING TIKTOK
-# Ambil data
+# Ambil data + Masuk MongoDB
 python app/jobs/tiktok/fetch.py
-# Masuk MongoDB
-python app/jobs/tiktok/ingest.py
 # Data clean masuk server/postgres
 python app/jobs/tiktok/process.py
 
@@ -44,5 +40,9 @@ python -m scripts.test_age
 
 # LABELING ALL (sentiment, region, age, dan gender)
 python app/jobs/labeling/label_all.py
+
+# RECOMENDATION ENGINE
+# NOTE: Rule-Based + Insight-Based + Linear Regression 
+
 
 # NOTE: Ada penambahakan field pada tiktok_comments dan instagram_comments dengan nama field (language_code dan language)

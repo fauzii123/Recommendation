@@ -58,35 +58,42 @@ for table in TABLES:
             if not comment or not str(comment).strip():
                 continue
 
+            # 🔥 OPTIONAL PROTECTION (TEXT PANJANG)
+            if len(comment) > 1000:
+                comment = comment[:1000]
+
             try:
-                # ========================
-                # PREDICT
-                # ========================
                 s = predict_sentiment(comment)
                 r = predict_region(comment)
                 a = predict_age(comment)
                 g = predict_gender(comment)
 
-                # ========================
-                # SAFE GET
-                # ========================
-                sentiment = s.get("label") if "error" not in s else None
-                confidence = s.get("confidence") if "error" not in s else None
-
-                language = r.get("language") if "error" not in r else None
-                language_code = r.get("language_code") if "error" not in r else None
-
-                age = a.get("age_estimation") if "error" not in a else None
-                gender = g.get("gender") if "error" not in g else None
-
-                # DEBUG (optional tapi bagus)
-                if "error" in s:
+                if "error" not in s:
+                    sentiment = s.get("label")
+                    confidence = s.get("confidence")
+                else:
+                    sentiment = "ERROR"
+                    confidence = 0
                     print(f"⚠️ Sentiment error ID {row['id']}: {s}")
-                if "error" in r:
+
+                if "error" not in r:
+                    language = r.get("language")
+                    language_code = r.get("language_code")
+                else:
+                    language = "UNKNOWN"
+                    language_code = "xx"
                     print(f"⚠️ Region error ID {row['id']}: {r}")
-                if "error" in a:
+
+                if "error" not in a:
+                    age = a.get("age_estimation")
+                else:
+                    age = "UNKNOWN"
                     print(f"⚠️ Age error ID {row['id']}: {a}")
-                if "error" in g:
+
+                if "error" not in g:
+                    gender = g.get("gender")
+                else:
+                    gender = "UNKNOWN"
                     print(f"⚠️ Gender error ID {row['id']}: {g}")
 
                 updates.append({
@@ -103,14 +110,10 @@ for table in TABLES:
                 print(f"❌ Error ID {row['id']}: {e}")
                 continue
 
-        # 🔥 STOP kalau tidak ada progress
         if len(updates) == 0:
-            print("⚠️ Tidak ada data berhasil diproses, stop untuk menghindari infinite loop\n")
+            print("⚠️ Tidak ada data berhasil diproses, stop\n")
             break
 
-        # ========================
-        # UPDATE DB
-        # ========================
         with engine.begin() as conn:
             for u in updates:
                 conn.execute(text(f"""

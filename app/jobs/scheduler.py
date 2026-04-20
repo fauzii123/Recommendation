@@ -8,12 +8,14 @@ while True:
     print("Start pipeline...")
     # Tiktok
     subprocess.run(["python", os.path.join(BASE_DIR, "app/jobs/tiktok/fetch.py")])
-    subprocess.run(["python", os.path.join(BASE_DIR, "app/jobs/tiktok/ingest.py")])
     subprocess.run(["python", os.path.join(BASE_DIR, "app/jobs/tiktok/process.py")])
 
-    #Instagram
+    # Instagram
     subprocess.run(["python", os.path.join(BASE_DIR, "app/jobs/instagram/fetch.py")])
-    subprocess.run(["python", os.path.join(BASE_DIR, "app/jobs/instagram/ingest.py")])
     subprocess.run(["python", os.path.join(BASE_DIR, "app/jobs/instagram/process.py")])
-    print("Selesai. Tunggu 2 Menit...\n")
-    time.sleep(120)
+
+    # Labeling
+    subprocess.run(["python", os.path.join(BASE_DIR, "app/jobs/labeling/label_all.py")])
+    print("Selesai. Tunggu 7 Hari...\n")
+
+    time.sleep(604800)

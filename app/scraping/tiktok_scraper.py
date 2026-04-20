@@ -5,8 +5,12 @@ from datetime import datetime
 import csv
 import re
 import os
+import sys
 
-USERNAME = "zulqamahendra"
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
+from app.services.mongodb import get_database
+
+USERNAME = "akudimanamana1"
 VIDEO_LIMIT = 30
 COMMENT_LIMIT = 20
 BASE_DIR = os.getcwd()
@@ -27,6 +31,9 @@ def clean_text(text):
     return text.replace("\n", " ").replace("\r", " ").strip()
 
 async def main():
+
+    db = get_database()
+    collection = db["raw_tiktok_posts"]
 
     async with TikTokApi() as api:
 
@@ -117,6 +124,19 @@ async def main():
                     "sentiment_result": None
                 })
 
+        if rows:
+            mongo_docs = [
+                {
+                    "platform": "tiktok",
+                    "raw_data": row,
+                    "scraped_at": datetime.now(),
+                    "status": "RAW"
+                }
+                for row in rows
+            ]
+
+            collection.insert_many(mongo_docs)
+
         df = pd.DataFrame(rows)
 
         df.to_csv(
@@ -128,8 +148,9 @@ async def main():
             lineterminator="\n"
         )
 
-        print("DONE")
-        print("CSV saved at:", OUTPUT_FILE)
+        print("✅ TOTAL ROW:", len(df))
+        print("✅ CSV:", OUTPUT_FILE)
+        print("✅ SELESAI")
 
 if __name__ == "__main__":
     asyncio.run(main())
