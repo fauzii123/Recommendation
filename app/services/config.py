@@ -43,7 +43,7 @@
 #     if DATABASE_URL:
 #         url = DATABASE_URL
 
-#         # 🔥 FIX postgres → postgresql
+#         # FIX postgres → postgresql
 #         if url.startswith("postgres://"):
 #             url = url.replace("postgres://", "postgresql://", 1)
 

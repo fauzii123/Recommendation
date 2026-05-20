@@ -1,22 +1,44 @@
-import os
+import subprocess
 import sys
 
+
 def run():
-    script_path = "app/scraping/tiktok_scraper.py"
+    print("START PIPELINE\n")
 
-    if not os.path.exists(script_path):
-        print("❌ Python script tidak ditemukan")
-        return
+    # ========================
+    # 1. TIKTOK SCRAPER
+    # ========================
+    print("Menjalankan TikTok Scraper...")
 
-    print("🚀 Menjalankan TikTok...")
+    result = subprocess.run([
+        sys.executable,
+        "-m",
+        "app.scraping.tiktok_scraper"
+    ])
 
-    status = os.system(f"{sys.executable} {script_path}")
+    if result.returncode != 0:
+        print("Gagal menjalankan TikTok Scraper\n")
+    else:
+        print("TikTok selesai (MongoDB + CSV)\n")
 
-    if status != 0:
-        print("❌ Gagal menjalankan Python")
-        return
+    # ========================
+    # 2. HASHTAG SCRAPER
+    # ========================
+    print("Menjalankan Popular Hashtag...")
 
-    print("✅ Tiktok selesai (MongoDB + CSV)")
+    result = subprocess.run([
+        sys.executable,
+        "-m",
+        "app.scraping.popular_hashtag"
+    ])
+
+    if result.returncode != 0:
+        print("Gagal menjalankan Hashtag\n")
+    else:
+        print("Hashtag selesai (MongoDB)\n")
+
+    print("PIPELINE SELESAI")
+
 
 if __name__ == "__main__":
     run()
